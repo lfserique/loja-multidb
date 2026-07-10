@@ -1,6 +1,7 @@
 # Loja MultiDB — Persistência com bancos NoSQL
 
 **Prof. Dr. Luiz Fernando Sirotheau Serique Junior**
+
 Massive Databases e NoSQL
 
 Uma pequena loja virtual (com login) onde **quatro bancos convivem**, cada um fazendo aquilo que faz de melhor. O objetivo é evidenciar, na prática, como a combinação das ferramentas entrega **consistência transacional** no núcleo e **alta disponibilidade** nas bordas.
