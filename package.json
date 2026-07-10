@@ -1,0 +1,22 @@
+{
+  "name": "loja-multidb",
+  "version": "1.0.0",
+  "description": "Demonstracao de persistencia poliglota: Redis + MongoDB + MySQL + Neo4j",
+  "author": "Prof. Dr. Luiz Fernando Sirotheau Serique Junior",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node seed/run.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "express": "^4.19.2",
+    "mongodb": "^6.8.0",
+    "mysql2": "^3.11.0",
+    "neo4j-driver": "^5.23.0",
+    "redis": "^4.7.0"
+  }
+}

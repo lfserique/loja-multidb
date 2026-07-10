@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loja MultiDB &middot; Redis + MongoDB + MySQL + Neo4j</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ==================== LOGIN ==================== -->
+  <section id="tela-login" class="tela-login">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="login-logo">&#9673;</span>
+        <div>
+          <h1>Loja MultiDB</h1>
+          <p>Persistencia poliglota em uma vitrine so</p>
+        </div>
+      </div>
+      <div class="login-stores">
+        <span class="chip redis">Redis</span>
+        <span class="chip mongo">MongoDB</span>
+        <span class="chip mysql">MySQL</span>
+        <span class="chip neo4j">Neo4j</span>
+      </div>
+      <label>E-mail
+        <input id="in-email" type="email" value="ana@loja.dev" autocomplete="username" />
+      </label>
+      <label>Senha
+        <input id="in-senha" type="password" value="senha123" autocomplete="current-password" />
+      </label>
+      <button id="btn-login" class="btn-primario">Entrar</button>
+      <p id="login-erro" class="msg-erro"></p>
+      <p class="login-dica">Contas de teste: ana@ / bruno@ / carla@loja.dev &middot; senha <code>senha123</code></p>
+      <button class="btn-debug" data-debug="login" title="Ver comandos e resultados nos bancos">&#128027; Debug</button>
+    </div>
+  </section>
+
+  <!-- ==================== LOJA ==================== -->
+  <main id="tela-loja" class="tela-loja oculto">
+
+    <header class="topo">
+      <div class="topo-marca">
+        <span class="topo-logo">&#9673;</span>
+        <div>
+          <strong>Loja MultiDB</strong>
+          <small>demonstracao de persistencia poliglota</small>
+        </div>
+      </div>
+      <div class="topo-usuario">
+        <span id="lbl-usuario"></span>
+        <button id="btn-logout" class="btn-secundario">Sair</button>
+      </div>
+    </header>
+
+    <!-- Trace de arquitetura: acende o banco usado na ultima acao -->
+    <section class="trace" aria-label="Trace de arquitetura">
+      <div class="trace-badges">
+        <div class="ds redis" data-ds="redis"><span class="ds-dot"></span>Redis<em>sessao &middot; carrinho</em></div>
+        <div class="ds mongo" data-ds="mongo"><span class="ds-dot"></span>MongoDB<em>vitrine &middot; busca</em></div>
+        <div class="ds mysql" data-ds="mysql"><span class="ds-dot"></span>MySQL<em>transacoes &middot; estoque</em></div>
+        <div class="ds neo4j" data-ds="neo4j"><span class="ds-dot"></span>Neo4j<em>recomendacoes</em></div>
+      </div>
+      <div class="trace-log"><code id="trace-log">pronto &mdash; interaja com a loja para ver quais bancos respondem cada acao</code></div>
+    </section>
+
+    <div class="conteudo">
+
+      <!-- Vitrine (MongoDB) -->
+      <section class="vitrine">
+        <div class="vitrine-topo">
+          <h2><span class="tag mongo">MongoDB</span> Vitrine
+            <button class="btn-debug" data-debug="vitrine" title="Ver comandos e resultados nos bancos">&#128027; Debug</button>
+          </h2>
+          <input id="in-busca" class="busca" type="search" placeholder="Buscar produtos (ex.: gamer, ssd, audio)..." />
+        </div>
+        <div id="filtros" class="filtros"></div>
+        <div id="grade" class="grade"></div>
+      </section>
+
+      <!-- Lateral: carrinho (Redis) + recomendacoes (Neo4j) -->
+      <aside class="lateral">
+        <section class="painel carrinho">
+          <h2><span class="tag redis">Redis</span> Carrinho
+            <button class="btn-debug" data-debug="carrinho" title="Ver comandos e resultados nos bancos">&#128027; Debug</button>
+          </h2>
+          <div id="itens-carrinho" class="itens-carrinho"></div>
+          <div class="carrinho-rodape">
+            <div class="total"><span>Total</span><strong id="total-carrinho">R$ 0,00</strong></div>
+            <button id="btn-checkout" class="btn-primario largo">Finalizar compra</button>
+            <button class="btn-debug largo" data-debug="checkout" title="Ver comandos e resultados nos bancos">&#128027; Debug do checkout</button>
+          </div>
+          <p id="checkout-msg" class="checkout-msg"></p>
+        </section>
+
+        <section class="painel recomendacoes">
+          <h2><span class="tag neo4j">Neo4j</span> Recomendados para voce
+            <button class="btn-debug" data-debug="recomendacoes" title="Ver comandos e resultados nos bancos">&#128027; Debug</button>
+          </h2>
+          <p id="rec-origem" class="rec-origem"></p>
+          <div id="lista-rec" class="lista-rec"></div>
+        </section>
+      </aside>
+
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
