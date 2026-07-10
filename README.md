@@ -40,14 +40,14 @@ Alternativas que também renderiam boa aula, se quiser variar em turmas futuras:
 
 ## Como rodar
 
-### 0. Clonar o repositório
+### 1. Clonar o repositório
 
 ```bash
 git clone https://github.com/lfserique/loja-multidb.git
 cd loja-multidb
 ```
 
-### Opção A — Docker (recomendada para a demonstração ao vivo)
+### 2. Subir com Docker Compose
 
 Pré-requisito: [Docker](https://docs.docker.com/get-docker/) com Docker Compose (já incluso no Docker Desktop).
 
@@ -60,30 +60,6 @@ docker compose up --build
 Depois abra **http://localhost:3000**. Nada mais a instalar.
 
 Para parar tudo: `docker compose down` (adicione `-v` para também apagar os dados persistidos).
-
-### Opção B — Serviços nativos no WSL2
-
-Pré-requisitos: Node.js 18+, e Redis, MongoDB, Neo4j e MySQL instalados/rodando localmente (ou no WSL2).
-
-Se preferir usar os serviços que você já instalou nas aulas (Redis, MongoDB, Neo4j) mais o MySQL:
-
-```bash
-# 1. Crie o banco e o usuário no MySQL
-sudo mysql < seed/mysql-schema.sql
-
-# 2. Configure as variáveis de ambiente
-cp .env.example .env      # edite hosts/senhas conforme seu ambiente
-
-# 3. Instale as dependências
-npm install
-
-# 4. Suba a aplicação (popula os dados no start e inicia o servidor)
-npm start
-```
-
-As variáveis padrão apontam para `localhost` nas portas usuais (3306 / 27017 / 6379 / 7687). Ajuste no `.env` se for diferente.
-
-> Dica de conexão no WSL2: o Neo4j precisa ouvir em todas as interfaces para o driver alcançá-lo — `server.default_listen_address=0.0.0.0` (o mesmo ajuste da aula de grafos).
 
 ### Contas de teste
 
