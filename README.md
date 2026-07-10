@@ -7,6 +7,18 @@ Uma pequena loja virtual (com login) onde **quatro bancos convivem**, cada um fa
 
 ---
 
+## Screenshots
+
+| Login | Loja (vitrine + carrinho + recomendações) |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Loja](docs/screenshots/loja.png) |
+
+| Checkout confirmado | Página de Debug (trace de comandos nos bancos) |
+|---|---|
+| ![Checkout](docs/screenshots/checkout.png) | ![Debug](docs/screenshots/debug.png) |
+
+---
+
 ## Quem faz o quê
 
 | Banco | Papel na loja | Por que ele |
@@ -28,7 +40,16 @@ Alternativas que também renderiam boa aula, se quiser variar em turmas futuras:
 
 ## Como rodar
 
+### 0. Clonar o repositório
+
+```bash
+git clone https://github.com/lfserique/loja-multidb.git
+cd loja-multidb
+```
+
 ### Opção A — Docker (recomendada para a demonstração ao vivo)
+
+Pré-requisito: [Docker](https://docs.docker.com/get-docker/) com Docker Compose (já incluso no Docker Desktop).
 
 Sobe os quatro bancos **e** a aplicação, já populados, com um comando:
 
@@ -38,7 +59,11 @@ docker compose up --build
 
 Depois abra **http://localhost:3000**. Nada mais a instalar.
 
+Para parar tudo: `docker compose down` (adicione `-v` para também apagar os dados persistidos).
+
 ### Opção B — Serviços nativos no WSL2
+
+Pré-requisitos: Node.js 18+, e Redis, MongoDB, Neo4j e MySQL instalados/rodando localmente (ou no WSL2).
 
 Se preferir usar os serviços que você já instalou nas aulas (Redis, MongoDB, Neo4j) mais o MySQL:
 
@@ -46,12 +71,14 @@ Se preferir usar os serviços que você já instalou nas aulas (Redis, MongoDB, 
 # 1. Crie o banco e o usuário no MySQL
 sudo mysql < seed/mysql-schema.sql
 
-# 2. Ajuste as conexões (se necessário)
+# 2. Configure as variáveis de ambiente
 cp .env.example .env      # edite hosts/senhas conforme seu ambiente
 
-# 3. Instale as dependências e suba
+# 3. Instale as dependências
 npm install
-npm start                 # popula os dados no start e inicia o servidor
+
+# 4. Suba a aplicação (popula os dados no start e inicia o servidor)
+npm start
 ```
 
 As variáveis padrão apontam para `localhost` nas portas usuais (3306 / 27017 / 6379 / 7687). Ajuste no `.env` se for diferente.
