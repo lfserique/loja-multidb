@@ -1,4 +1,4 @@
-# Loja MultiDB — Persistência Poliglota ao vivo
+# Loja MultiDB — Persistência com bancos NoSQL
 
 **Prof. Dr. Luiz Fernando Sirotheau Serique Junior**
 Massive Databases e NoSQL
