@@ -267,7 +267,7 @@ Esta atividade demonstra a **degradação graciosa**. Deixe a loja visível e **
 
 ### Atividade 7 — Fechar a comparação
 
-1. Em grupo, preencham a tabela com o que observaram, antes de abrir o gabarito:
+1. Preencha a tabela com o que observou, antes de abrir o gabarito:
 
    | Pergunta | Consistência | Disponibilidade e desempenho |
    |---|---|---|
