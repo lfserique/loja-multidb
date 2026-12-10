@@ -1,4 +1,4 @@
-# Loja MultiDB — Persistência com bancos NoSQL
+# Loja Inteligente Multibanco — Persistência com bancos NoSQL
 
 **Prof. Dr. Luiz Fernando Sirotheau Serique Junior**
 

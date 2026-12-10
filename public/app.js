@@ -1,5 +1,5 @@
 // ===========================================================================
-//  Loja MultiDB - logica do frontend (vanilla JS, sem build).
+//  Loja Inteligente Multibanco - logica do frontend (vanilla JS, sem build).
 //  Cada chamada a API le o header X-Datastores e acende os badges dos bancos
 //  usados, com uma linha de log explicando a acao. E o "trace de arquitetura".
 // ===========================================================================
