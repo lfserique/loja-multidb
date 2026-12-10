@@ -52,15 +52,41 @@ cd loja-multidb
 
 Pré-requisito: [Docker](https://docs.docker.com/get-docker/) com Docker Compose (já incluso no Docker Desktop).
 
-Sobe os quatro bancos **e** a aplicação, já populados, com um comando:
+MySQL, MongoDB, Redis e Neo4j **já fazem parte da imagem**, junto com a aplicação. Um comando constrói a imagem e sobe um único container, com os dados já populados:
 
 ```bash
 docker compose up --build
 ```
 
-Depois abra **http://localhost:3000**. Nada mais a instalar.
+Depois abra **http://localhost:3000**. Nada mais a instalar. O primeiro build baixa os quatro bancos e leva alguns minutos; os seguintes usam o cache.
+
+> Já rodava a versão anterior, com um container por banco? Remova os antigos uma vez com `docker compose down --remove-orphans`.
 
 Para parar tudo: `docker compose down` (adicione `-v` para também apagar os dados persistidos).
+
+#### Acessando os bancos
+
+Os cinco processos são gerenciados pelo `supervisord` dentro do container:
+
+```bash
+docker compose exec app supervisorctl status          # situação de cada processo
+docker compose exec app supervisorctl tail -f mysql   # log de um banco
+
+docker compose exec app mysql -uloja -ploja123 loja
+docker compose exec app mongosh loja
+docker compose exec app redis-cli
+docker compose exec app cypher-shell -u neo4j -p neo4j12345
+```
+
+**Neo4j Browser (grafo visual):** abra http://localhost:17474, troque a URL de conexão para `bolt://localhost:17687` e entre com `neo4j` / `neo4j12345`. Para ver o grafo inteiro:
+
+```cypher
+MATCH (u:Usuario)-[c:COMPROU]->(p:Produto) RETURN u, c, p
+```
+
+Para acessar os outros bancos a partir do host, descomente as portas em `docker-compose.yml`.
+
+> Reunir tudo em uma imagem é uma escolha para facilitar a demonstração. Em produção, cada banco ficaria em seu próprio container, para escalar, atualizar e falhar de forma independente.
 
 ### Contas de teste
 
@@ -88,8 +114,10 @@ Cada ação acende, na faixa **"Trace de arquitetura"** no topo da tela, o(s) ba
 Com Docker, derrube só o grafo no meio da aula:
 
 ```bash
-docker compose stop neo4j
+docker compose exec app supervisorctl stop neo4j
 ```
+
+(para religar: `docker compose exec app supervisorctl start neo4j`)
 
 Agora finalize uma compra: **a venda continua confirmada** (o MySQL é a fonte da verdade). Apenas a seção de recomendações fica temporariamente vazia e o `trace` avisa "grafo indisponível; venda mantida". A mensagem central da aula: **o serviço essencial não cai porque um serviço acessório caiu** — responsabilidades isoladas em bancos diferentes tornam o sistema mais resiliente, sem abrir mão da consistência do núcleo.
 
@@ -107,7 +135,8 @@ Agora finalize uma compra: **a venda continua confirmada** (o MySQL é a fonte d
 ```
 loja-multidb/
 ├── docker-compose.yml        # sobe tudo com um comando
-├── Dockerfile
+├── Dockerfile                # imagem única: aplicação + os 4 bancos
+├── docker/                   # inicialização e configuração dos bancos na imagem
 ├── .env.example
 ├── src/
 │   ├── server.js             # integra os 4 bancos + expõe o trace (header X-Datastores)
