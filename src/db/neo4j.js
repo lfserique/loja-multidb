@@ -50,4 +50,18 @@ async function executar(cypher, params = {}, modo = 'READ') {
   }
 }
 
-module.exports = { conectar, getDriver, executar, neo4j };
+// O grafo responde agora? Desiste apos "limiteMs" para nunca prender quem pergunta.
+async function disponivel(limiteMs = 1500) {
+  let timer;
+  const limite = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(false), limiteMs);
+  });
+  const consulta = executar('RETURN 1').then(() => true, () => false);
+  try {
+    return await Promise.race([consulta, limite]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+module.exports = { conectar, getDriver, executar, disponivel, neo4j };

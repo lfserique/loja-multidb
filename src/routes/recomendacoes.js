@@ -11,7 +11,7 @@
 'use strict';
 
 const express = require('express');
-const { executar } = require('../db/neo4j');
+const { executar, disponivel } = require('../db/neo4j');
 const { exigirLogin } = require('../middleware/sessao');
 const { registrar } = require('../debug/registrador');
 
@@ -44,6 +44,14 @@ function mapear(registros) {
   }));
 }
 
+// GET /api/recomendacoes/status -> { disponivel: true|false }
+// Consultada pelo front a cada poucos segundos para tirar e recolocar as
+// recomendacoes sem refresh. Nao passa por exigirLogin de proposito: a
+// verificacao automatica nao deve renovar o TTL da sessao no Redis.
+router.get('/recomendacoes/status', async (req, res) => {
+  res.json({ disponivel: await disponivel() });
+});
+
 // GET /api/recomendacoes
 router.get('/recomendacoes', exigirLogin, async (req, res, next) => {
   const debug = [];
@@ -72,7 +80,7 @@ router.get('/recomendacoes', exigirLogin, async (req, res, next) => {
       debug, 'neo4j', 'erro ao consultar recomendacoes',
       CYPHER_COLABORATIVO.trim(), { uid: req.sessao.id }, { erro: err.message }
     );
-    res.locals.trace = ['neo4j'];
+    res.locals.trace = []; // nenhum banco respondeu
     res.json({ origem: 'indisponivel', itens: [], _debug: debug });
   }
 });

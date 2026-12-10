@@ -11,6 +11,11 @@ const brl = (v) => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
 let categoriaAtiva = '';
 let mapaEstoque = {};
 
+// Monitor do grafo: de quanto em quanto tempo verificar se o Neo4j responde.
+const INTERVALO_GRAFO_MS = 2000;
+let grafoDisponivel = true;
+let timerGrafo = null;
+
 // --------------------------------------------------------------------------
 // Debug: cada rota devolve, em "_debug", os comandos/resultados de cada banco
 // tocado na requisicao. Guardamos por "feature" (login, vitrine, carrinho,
@@ -81,6 +86,7 @@ async function entrar() {
 }
 
 async function sair() {
+  pararMonitorGrafo();
   await api('/logout', { method: 'POST' }, 'logout (remove sessao)');
   $('#tela-loja').classList.add('oculto');
   $('#tela-login').classList.remove('oculto');
@@ -94,6 +100,7 @@ async function abrirLoja(usuario) {
   await Promise.all([carregarFiltros(), carregarEstoque()]);
   await carregarProdutos();
   await Promise.all([carregarCarrinho(), carregarRecomendacoes()]);
+  iniciarMonitorGrafo();
 }
 
 // -------- Vitrine (MongoDB) + estoque (MySQL) --------
@@ -244,20 +251,24 @@ async function finalizar() {
 }
 
 // -------- Recomendacoes (Neo4j) --------
-async function carregarRecomendacoes() {
-  const r = await api('/recomendacoes', {}, 'recomendacoes (quem comprou tambem comprou)', 'recomendacoes', 'recomendacoes');
+async function carregarRecomendacoes(descricao = 'recomendacoes (quem comprou tambem comprou)') {
+  const r = await api('/recomendacoes', {}, descricao, 'recomendacoes', 'recomendacoes');
   const dados = r.corpo || { itens: [], origem: 'indisponivel' };
+  grafoDisponivel = dados.origem !== 'indisponivel';
+  document.querySelector('.ds[data-ds="neo4j"]').classList.toggle('fora', !grafoDisponivel);
   const cont = $('#lista-rec');
   const origem = $('#rec-origem');
   cont.innerHTML = '';
   const rotulos = {
     colaborativa: 'Baseado em quem comprou o que voce compra',
     populares: 'Mais comprados na loja (voce ainda nao tem historico)',
-    indisponivel: 'Grafo indisponivel no momento',
+    indisponivel: 'Grafo fora do ar \u2014 a loja continua vendendo',
   };
   origem.textContent = rotulos[dados.origem] || '';
   if (!dados.itens || dados.itens.length === 0) {
-    cont.innerHTML = '<div class="rec-vazio">Sem recomendacoes por enquanto.</div>';
+    cont.innerHTML = `<div class="rec-vazio">${grafoDisponivel
+      ? 'Sem recomendacoes por enquanto.'
+      : 'As recomendacoes voltam sozinhas quando o Neo4j responder.'}</div>`;
     return;
   }
   dados.itens.forEach((it) => {
@@ -272,6 +283,36 @@ async function carregarRecomendacoes() {
     div.querySelector('button').onclick = () => adicionar(it.id);
     cont.appendChild(div);
   });
+}
+
+// -------- Monitor do grafo (degradacao graciosa sem refresh) --------
+// Verifica o Neo4j em segundo plano e so recarrega a secao quando o estado
+// MUDA. Usa fetch direto, e nao api(), para nao mexer no trace a cada rodada.
+async function verificarGrafo() {
+  try {
+    const resp = await fetch('/api/recomendacoes/status');
+    if (!resp.ok) return;
+    const { disponivel } = await resp.json();
+    if (timerGrafo === null || disponivel === grafoDisponivel) return;
+    await carregarRecomendacoes(disponivel
+      ? 'Neo4j voltou: recomendacoes restauradas'
+      : 'Neo4j fora do ar: recomendacoes suspensas, vendas mantidas');
+  } catch (_) { /* aplicacao inacessivel: tenta de novo na proxima rodada */ }
+}
+
+function iniciarMonitorGrafo() {
+  pararMonitorGrafo();
+  const rodada = async () => {
+    await verificarGrafo();
+    // So agenda a proxima depois de terminar esta (e se ninguem parou o monitor).
+    if (timerGrafo !== null) timerGrafo = setTimeout(rodada, INTERVALO_GRAFO_MS);
+  };
+  timerGrafo = setTimeout(rodada, INTERVALO_GRAFO_MS);
+}
+
+function pararMonitorGrafo() {
+  clearTimeout(timerGrafo);
+  timerGrafo = null;
 }
 
 // ============================ EVENTOS ============================

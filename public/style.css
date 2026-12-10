@@ -157,6 +157,9 @@ h2 .btn-debug { margin-left: auto; font-weight: 400; }
 .ds.mysql.ativo { border-color: var(--mysql); box-shadow: 0 0 0 1px var(--mysql), 0 0 18px -6px var(--mysql); }
 .ds.neo4j.ativo { border-color: var(--neo4j); box-shadow: 0 0 0 1px var(--neo4j), 0 0 18px -6px var(--neo4j); }
 .ds.ativo .ds-dot { background: var(--c); box-shadow: 0 0 10px 1px var(--c); }
+/* banco que parou de responder (detectado pelo monitor do grafo) */
+.ds.fora { opacity: .55; border-style: dashed; }
+.ds.fora em { text-decoration: line-through; }
 .trace-log {
   margin-top: 10px; padding: 9px 12px;
   background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
