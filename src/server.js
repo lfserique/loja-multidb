@@ -1,5 +1,5 @@
 // =============================================================================
-//  LOJA MULTIDB  -  Demonstracao de persistencia poliglota
+//  LOJA INTELIGENTE MULTIBANCO  -  Demonstracao de persistencia poliglota
 //  Prof. Dr. Luiz Fernando Sirotheau Serique Junior
 //
 //  Redis   -> sessoes e carrinho          (volatil, alta rotatividade)
@@ -77,7 +77,7 @@ async function principal() {
 
   app.listen(cfg.porta, () => {
     console.log('\n============================================================');
-    console.log('  Loja MultiDB no ar:  http://localhost:%d', cfg.porta);
+    console.log('  Loja Inteligente Multibanco no ar:  http://localhost:%d', cfg.porta);
     console.log('  Usuarios de teste (senha = senha123):');
     console.log('    ana@loja.dev  |  bruno@loja.dev  |  carla@loja.dev');
     console.log('============================================================\n');

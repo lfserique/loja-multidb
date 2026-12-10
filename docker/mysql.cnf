@@ -1,0 +1,8 @@
+[mysqld]
+datadir             = /data/mysql
+init_file           = /etc/mysql/loja-init.sql
+bind-address        = 0.0.0.0
+mysqlx              = OFF
+skip-name-resolve
+# Sem replicacao nesta demo: dispensa o log binario
+skip-log-bin

@@ -1,74 +1,28 @@
 # =============================================================================
-#  Loja MultiDB - sobe os quatro bancos + a aplicacao com um comando:
+#  Loja Inteligente Multibanco - um unico container com a aplicacao e os quatro
+#  bancos (MySQL, MongoDB, Redis e Neo4j):
 #      docker compose up --build
 #  Depois abra http://localhost:3000
-#
-#  Este e o caminho recomendado para a demonstracao ao vivo: tudo isolado,
-#  reproduzivel e sem depender de servicos instalados no host.
 # =============================================================================
 services:
 
-  mysql:
-    image: mysql:8.0
-    environment:
-      MYSQL_ROOT_PASSWORD: root123
-      MYSQL_DATABASE: loja
-      MYSQL_USER: loja
-      MYSQL_PASSWORD: loja123
-    ports: ["3306:3306"]
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uloja", "-ploja123"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
-  mongo:
-    image: mongo:7
-    ports: ["27017:27017"]
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand('ping').ok"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
-  redis:
-    image: redis:7-alpine
-    ports: ["6379:6379"]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
-  neo4j:
-    image: neo4j:5-community
-    environment:
-      NEO4J_AUTH: neo4j/neo4j12345
-    ports: ["7474:7474", "7687:7687"]
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-
   app:
     build: .
-    ports: ["3000:3000"]
-    environment:
-      PORT: 3000
-      MYSQL_HOST: mysql
-      MYSQL_PORT: 3306
-      MYSQL_USER: loja
-      MYSQL_PASSWORD: loja123
-      MYSQL_DATABASE: loja
-      MONGO_URL: mongodb://mongo:27017
-      MONGO_DATABASE: loja
-      REDIS_URL: redis://redis:6379
-      NEO4J_URL: bolt://neo4j:7687
-      NEO4J_USER: neo4j
-      NEO4J_PASSWORD: neo4j12345
-    depends_on:
-      mysql:   { condition: service_healthy }
-      mongo:   { condition: service_healthy }
-      redis:   { condition: service_healthy }
-      neo4j:   { condition: service_healthy }
+    image: loja-multidb
+    ports:
+      - "3000:3000"     # loja
+      # Neo4j Browser: abra http://localhost:17474 e conecte em
+      # bolt://localhost:17687 (portas altas para nao conflitar com um Neo4j do host)
+      - "17474:7474"
+      - "17687:7687"
+      # Opcional: descomente para acessar os outros bancos a partir do host. A loja nao
+      # depende destas portas, e elas conflitam com bancos ja instalados nele.
+      # - "3306:3306"     # MySQL
+      # - "27017:27017"   # MongoDB
+      # - "6379:6379"     # Redis
+    volumes:
+      - dados:/data
+    stop_grace_period: 40s
+
+volumes:
+  dados:
